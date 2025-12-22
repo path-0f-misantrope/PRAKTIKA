@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система управления заявками</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f0f2f5;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #6b7280;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+
+        /* Toasts */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            max-width: 350px;
+            border-left: 4px solid transparent;
+        }
+
+        .toast.success {
+            border-left-color: #10b981;
+        }
+
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Request Cards */
+        .requests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .request-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            border-left: 4px solid #e5e7eb;
+        }
+
+        .request-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .request-card.new {
+            border-left-color: #3b82f6;
+        }
+
+        .request-card.in-progress {
+            border-left-color: #f59e0b;
+        }
+
+        .request-card.completed {
+            border-left-color: #10b981;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .request-id {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.new {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.in-progress {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .request-info {
+            margin-bottom: 10px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .request-info strong {
+            color: #374151;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .chart-container {
+            margin-top: 20px;
+        }
+
+        .bar {
+            background: #667eea;
+            height: 30px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <h2>🔧 Система управления заявками</h2>
+            <div id="loginError" class="alert alert-error hidden"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Логин</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <div class="container">
+            <header>
+                <div class="user-info">
+                    <div>
+                        <h1>🔧 Система управления заявками</h1>
+                        <p id="userGreeting"></p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Выйти</button>
+                </div>
+            </header>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('requests')">Заявки</button>
+                <button class="tab" onclick="switchTab('statistics')">Статистика</button>
+            </div>
+
+            <!-- Requests Tab -->
+            <div id="requestsTab">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2>📋 Все заявки</h2>
+                        <button class="btn btn-success" onclick="openCreateModal()" id="createRequestBtn"
+                            style="display: none;">+ Создать заявку</button>
+                    </div>
+                </div>
+
+                <div id="requestsContainer" class="requests-grid">
+                    <p style="text-align: center; padding: 40px;">Загрузка...</p>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="statisticsTab" class="hidden">
+                <div class="card">
+                    <h2>📊 Статистика работы отдела</h2>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Выполнено заявок</div>
+                            <div class="stat-value" id="statCompleted">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Среднее время выполнения</div>
+                            <div class="stat-value" id="statAvgTime">0 дн.</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Статистика по типам неисправностей</h3>
+                        <div id="problemTypeChart" class="chart-container"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Статистика по мастерам</h3>
+                        <div id="masterStatsTable"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Request Modal -->
+    <div id="requestModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Создать заявку</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalError" class="alert alert-error hidden"></div>
+            <form id="requestForm">
+                <div class="form-group">
+                    <label>Тип техники *</label>
+                    <select id="climateTechType" required>
+                        <option value="">Выберите...</option>
+                        <option value="Кондиционер">Кондиционер</option>
+                        <option value="Вентиляция">Вентиляция</option>
+                        <option value="Холодильное оборудование">Холодильное оборудование</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Модель техники *</label>
+                    <input type="text" id="climateTechModel" required>
+                </div>
+                <div class="form-group">
+                    <label>Описание проблемы *</label>
+                    <textarea id="problemDescription" required></textarea>
+                </div>
+                <div class="form-group hidden" id="statusGroup">
+                    <label>Статус</label>
+                    <select id="requestStatus">
+                        <option value="Новая заявка">Новая заявка</option>
+                        <option value="В процессе ремонта">В процессе ремонта</option>
+                        <option value="Выполнена">Выполнена</option>
+                    </select>
+                </div>
+                <div class="form-group hidden" id="repairPartsGroup">
+                    <label>Использованные запчасти</label>
+                    <textarea id="repairParts"></textarea>
+                </div>
+                <div class="form-group hidden" id="commentGroup">
+                    <label>Комментарий менеджера</label>
+                    <textarea id="managerComment"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Master Modal -->
+    <div id="assignMasterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Назначить мастера</h2>
+                <button class="modal-close" onclick="closeAssignModal()">&times;</button>
+            </div>
+            <form id="assignMasterForm">
+                <div class="form-group">
+                    <label>Выберите мастера</label>
+                    <select id="masterSelect" required></select>
+                </div>
+                <button type="submit" class="btn btn-success">Назначить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+        let currentUser = null;
+        let authToken = null; // JWT Token
+        let currentEditingId = null;
+        let currentAssigningId = null;
+
+        // Инициализация
+        function init() {
+            const storedUser = localStorage.getItem('user');
+            const storedToken = localStorage.getItem('token');
+            if (storedUser && storedToken) {
+                currentUser = JSON.parse(storedUser);
+                authToken = storedToken;
+                showMainApp();
+            } else {
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+            }
+        }
+
+        // Функция для получения заголовков авторизации
+        function getAuthHeaders() {
+            const headers = { 'Content-Type': 'application/json' };
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            return headers;
+        }
+
+        // Показать Toast уведомление
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icon = type === 'success' ? '✅' : '❌';
+            toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            // Удалить через 3 секунды
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Обертка над fetch для обработки 401
+        async function apiRequest(url, options = {}) {
+            options.headers = { ...getAuthHeaders(), ...options.headers };
+
+            try {
+                const response = await fetch(url, options);
+
+                if (response.status === 401) {
+                    logout();
+                    showToast('Сессия истекла, войдите снова', 'error');
+                    throw new Error('Unauthorized');
+                }
+
+                return response;
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const login = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = data.user;
+                    authToken = data.token;
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    localStorage.setItem('token', authToken);
+                    showMainApp();
+                    showToast('Добро пожаловать!', 'success');
+                } else {
+                    showToast(data.error || 'Ошибка входа', 'error');
+                }
+            } catch (error) {
+                showToast('Ошибка подключения к серверу', 'error');
+            }
+        });
+
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('userGreeting').textContent = `Добро пожаловать, ${currentUser.fio} (${currentUser.type})`;
+
+            // Скрываем/показываем кнопку создания заявки в зависимости от роли
+            const createBtn = document.getElementById('createRequestBtn');
+            if (createBtn) {
+                if (currentUser.type === 'Клиент') {
+                    createBtn.style.display = 'block';
+                } else {
+                    createBtn.style.display = 'none';
+                }
+            }
+
+            loadRequests();
+            if (currentUser.type === 'Менеджер') {
+                loadMasters();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            currentUser = null;
+            authToken = null;
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        // Load requests
+        async function loadRequests() {
+            try {
+                const response = await apiRequest(`${API_URL}/requests`);
+                if (!response) return; // Error handled in apiRequest
+
+                const data = await response.json();
+                displayRequests(data.requests);
+            } catch (error) {
+                console.error('Ошибка загрузки заявок:', error);
+            }
+        }
+
+        function displayRequests(requests) {
+            const container = document.getElementById('requestsContainer');
+
+            if (!requests || requests.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px;">Нет заявок</p>';
+                return;
+            }
+
+            container.innerHTML = requests.map(r => {
+                const statusClass = r.request_status === 'Новая заявка' ? 'new' :
+                    r.request_status === 'В процессе ремонта' ? 'in-progress' : 'completed';
+
+                // Скрываем manager_comment для клиентов
+                const showManagerComment = currentUser.type !== 'Клиент' && r.manager_comment;
+                const managerCommentHtml = showManagerComment ?
+                    `<br><strong>Комментарий менеджера:</strong> ${r.manager_comment}` : '';
+
+                // Показываем клиента только для менеджеров
+                const clientInfo = currentUser.type === 'Менеджер' ?
+                    `<br><strong>Клиент:</strong> ${r.client_name || '-'}` : '';
+
+                return `
+                    <div class="request-card ${statusClass}">
+                        <div class="request-header">
+                            <div class="request-id">Заявка #${r.request_id}</div>
+                            <span class="status-badge ${statusClass}">${r.request_status}</span>
+                        </div>
+                        <div class="request-info">
+                            <strong>Техника:</strong> ${r.climate_tech_type}<br>
+                            <strong>Модель:</strong> ${r.climate_tech_model}<br>
+                            <strong>Проблема:</strong> ${r.problem_description}${managerCommentHtml}${clientInfo}
+                            <br><strong>Мастер:</strong> ${r.master_name || 'Не назначен'}<br>
+                            <strong>Дата:</strong> ${new Date(r.start_date).toLocaleDateString('ru-RU')}
+                        </div>
+                        <div class="request-actions">
+                            <button class="btn btn-primary btn-small" onclick="editRequest(${r.request_id})">Редактировать</button>
+                            ${!r.master_id && currentUser.type === 'Менеджер' ?
+                        `<button class="btn btn-success btn-small" onclick="openAssignMaster(${r.request_id})">Назначить мастера</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Create/Edit Request
+        function openCreateModal() {
+            currentEditingId = null;
+            document.getElementById('modalTitle').textContent = 'Создать заявку';
+            document.getElementById('requestForm').reset();
+            document.getElementById('statusGroup').classList.add('hidden');
+            document.getElementById('repairPartsGroup').classList.add('hidden');
+            document.getElementById('commentGroup').classList.add('hidden');
+            document.getElementById('requestModal').classList.add('active');
+        }
+
+        async function editRequest(id) {
+            currentEditingId = id;
+            try {
+                const response = await apiRequest(`${API_URL}/requests/${id}`);
+                if (!response) return;
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    showToast(error.error || 'Ошибка загрузки заявки', 'error');
+                    return;
+                }
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    showError('modalError', error.error || 'Ошибка загрузки заявки');
+                    return;
+                }
+
+                const request = await response.json();
+
+                document.getElementById('modalTitle').textContent = 'Редактировать заявку';
+                document.getElementById('climateTechType').value = request.climate_tech_type;
+                document.getElementById('climateTechModel').value = request.climate_tech_model;
+                document.getElementById('problemDescription').value = request.problem_description;
+
+                // Клиент не может изменять статус
+                if (currentUser.type !== 'Клиент') {
+                    document.getElementById('statusGroup').classList.remove('hidden');
+                    document.getElementById('requestStatus').value = request.request_status;
+                } else {
+                    document.getElementById('statusGroup').classList.add('hidden');
+                }
+
+                if (currentUser.type === 'Мастер') {
+                    document.getElementById('repairPartsGroup').classList.remove('hidden');
+                    document.getElementById('repairParts').value = request.repair_parts || '';
+                } else {
+                    document.getElementById('repairPartsGroup').classList.add('hidden');
+                }
+
+                if (currentUser.type === 'Менеджер') {
+                    document.getElementById('commentGroup').classList.remove('hidden');
+                    document.getElementById('managerComment').value = request.manager_comment || '';
+                } else {
+                    document.getElementById('commentGroup').classList.add('hidden');
+                }
+
+                document.getElementById('requestModal').classList.add('active');
+            } catch (error) {
+                console.error('Ошибка загрузки заявки:', error);
+                showError('modalError', 'Ошибка загрузки заявки');
+            }
+        }
+
+        document.getElementById('requestForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                climate_tech_type: document.getElementById('climateTechType').value,
+                climate_tech_model: document.getElementById('climateTechModel').value,
+                problem_description: document.getElementById('problemDescription').value,
+            };
+
+            if (currentEditingId) {
+                // При редактировании добавляем только те поля, которые может изменять текущая роль
+                if (currentUser.type !== 'Клиент') {
+                    const statusEl = document.getElementById('requestStatus');
+                    if (statusEl && !statusEl.classList.contains('hidden')) {
+                        data.request_status = statusEl.value;
+                    }
+                }
+                if (currentUser.type === 'Мастер') {
+                    const repairPartsEl = document.getElementById('repairParts');
+                    if (repairPartsEl && !repairPartsEl.closest('.form-group').classList.contains('hidden')) {
+                        data.repair_parts = repairPartsEl.value;
+                    }
+                }
+                if (currentUser.type === 'Менеджер') {
+                    const commentEl = document.getElementById('managerComment');
+                    if (commentEl && !commentEl.closest('.form-group').classList.contains('hidden')) {
+                        data.manager_comment = commentEl.value;
+                    }
+                }
+            }
+            // При создании client_id не нужен, он берется из текущего пользователя
+
+            try {
+                const url = currentEditingId ? `${API_URL}/requests/${currentEditingId}` : `${API_URL}/requests`;
+                const method = currentEditingId ? 'PUT' : 'POST';
+
+                const response = await apiRequest(url, {
+                    method,
+                    body: JSON.stringify(data)
+                });
+                if (!response) return;
+
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+
+                if (response.ok) {
+                    closeModal();
+                    loadRequests();
+                    showToast('Сохранено успешно', 'success');
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Ошибка сохранения', 'error');
+                }
+            } catch (error) {
+                showToast('Ошибка сохранения', 'error');
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('requestModal').classList.remove('active');
+        }
+
+        // Assign Master
+        async function loadMasters() {
+            try {
+                const response = await fetch(`${API_URL}/masters`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+
+                const data = await response.json();
+                const select = document.getElementById('masterSelect');
+                select.innerHTML = '<option value="">Выберите мастера...</option>' +
+                    data.masters.map(m => `<option value="${m.user_id}">${m.fio}</option>`).join('');
+            } catch (error) {
+                console.error('Ошибка загрузки мастеров:', error);
+            }
+        }
+
+        function openAssignMaster(requestId) {
+            currentAssigningId = requestId;
+            document.getElementById('assignMasterModal').classList.add('active');
+        }
+
+        function closeAssignModal() {
+            document.getElementById('assignMasterModal').classList.remove('active');
+        }
+
+        document.getElementById('assignMasterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const masterId = parseInt(document.getElementById('masterSelect').value);
+
+            try {
+                const response = await fetch(`${API_URL}/requests/${currentAssigningId}/assign-master`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ master_id: masterId })
+                });
+
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+
+                if (response.ok) {
+                    closeAssignModal();
+                    loadRequests();
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Ошибка назначения мастера');
+                }
+            } catch (error) {
+                console.error('Ошибка назначения мастера:', error);
+                alert('Ошибка назначения мастера');
+            }
+        });
+
+        // Statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch(`${API_URL}/statistics`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+
+                const stats = await response.json();
+
+                document.getElementById('statCompleted').textContent = stats.completed_requests;
+                document.getElementById('statAvgTime').textContent = stats.average_completion_days.toFixed(1) + ' дн.';
+
+                // Problem types chart
+                const problemChart = document.getElementById('problemTypeChart');
+                problemChart.innerHTML = stats.problem_type_stats.map(p => `
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>${p.problem_type}</span>
+                            <span>${p.count} (${p.percentage}%)</span>
+                        </div>
+                        <div class="bar" style="width: ${p.percentage}%;">${p.percentage}%</div>
+                    </div>
+                `).join('');
+
+                // Master stats
+                const masterTable = document.getElementById('masterStatsTable');
+                masterTable.innerHTML = `
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #e5e7eb;">
+                                <th style="text-align: left; padding: 10px;">Мастер</th>
+                                <th style="text-align: center; padding: 10px;">Выполнено</th>
+                                <th style="text-align: center; padding: 10px;">В работе</th>
+                                <th style="text-align: center; padding: 10px;">Среднее время</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${stats.master_stats.map(m => `
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 10px;">${m.master_name}</td>
+                                    <td style="text-align: center; padding: 10px;">${m.completed_requests}</td>
+                                    <td style="text-align: center; padding: 10px;">${m.in_progress_requests}</td>
+                                    <td style="text-align: center; padding: 10px;">${m.average_completion_days.toFixed(1)} дн.</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+            }
+        }
+
+        // Tabs
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tab === 'requests') {
+                document.getElementById('requestsTab').classList.remove('hidden');
+                document.getElementById('statisticsTab').classList.add('hidden');
+            } else {
+                document.getElementById('requestsTab').classList.add('hidden');
+                document.getElementById('statisticsTab').classList.remove('hidden');
+                loadStatistics();
+            }
+        }
+
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 5000);
+        }
+
+        // Check for saved session
+        window.onload = () => {
+            const saved = localStorage.getItem('user');
+            if (saved) {
+                currentUser = JSON.parse(saved);
+                showMainApp();
+            }
+        }
+
+        // Запуск при загрузке
+        init();
+    </script>
+</body>
+
+</html>
